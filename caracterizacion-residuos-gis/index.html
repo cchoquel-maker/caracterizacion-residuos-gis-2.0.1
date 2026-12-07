@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ECRS · Caracterización de Residuos Sólidos con mapa de muestreo</title>
+  <meta name="description" content="Herramienta web para el Estudio de Caracterización de Residuos Sólidos: mapa de puntos de muestreo, GPC, composición, densidad y reporte PDF.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <label for="studyTitle" class="brand-label">Nombre del estudio</label>
+        <input id="studyTitle" class="title-input" type="text" maxlength="120" value="Estudio de Caracterización de Residuos Sólidos">
+      </div>
+      <nav class="actions" aria-label="Acciones de datos">
+        <button class="btn light" id="btnTemplate" type="button">Descargar plantilla CSV</button>
+        <label class="btn light" for="csvFile" tabindex="0">Importar CSV</label>
+        <input id="csvFile" type="file" accept=".csv,text/csv" hidden>
+        <button class="btn light" id="btnReset" type="button">Borrar todo</button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel" aria-labelledby="h-map">
+      <div class="section-head">
+        <h2 id="h-map">Mapa de puntos de muestreo</h2>
+        <p>Haz clic en el mapa para ubicar una vivienda, comercio o institución. El código (M-01, M-02…) y las coordenadas se asignan solos.</p>
+      </div>
+      <div class="map-grid">
+        <div>
+          <div class="newpoint">
+            <span class="newpoint-title">Al hacer clic, crear punto con:</span>
+            <label>Tipo <select id="newType"></select></label>
+            <label>Estrato / zona <select id="newStratum"></select></label>
+            <label>Habitantes o generadores <input id="newHab" type="number" min="1" step="1" value="4"></label>
+          </div>
+          <div id="map" role="application" aria-label="Mapa interactivo"></div>
+          <ul class="legend" aria-label="Leyenda de estratos">
+            <li><i style="background:#1D4E89"></i>Alto</li>
+            <li><i style="background:#2F7D4F"></i>Medio</li>
+            <li><i style="background:#C28A1B"></i>Bajo</li>
+            <li><i style="background:#7B3F8C"></i>Comercial</li>
+          </ul>
+        </div>
+        <div class="table-card">
+          <h3>Puntos registrados (<span id="pointCount">0</span>)</h3>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Código</th><th>Tipo</th><th>Estrato</th><th>Hab.</th><th>Coordenadas</th><th></th></tr></thead>
+              <tbody id="pointsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-data">
+      <div class="section-head">
+        <h2 id="h-data">Datos de campo</h2>
+        <p>Registra los pesos (kg) de cada punto y día de recolección, de Día 0 a Día 7. También puedes importar todo desde un CSV.</p>
+      </div>
+      <div class="data-grid">
+        <form id="recForm" class="form-card" novalidate>
+          <div class="row-2">
+            <label class="field"><span>Punto de muestreo</span><select id="recPoint"></select></label>
+            <label class="field"><span>Día de recolección</span>
+              <select id="recDay">
+                <option value="0">Día 0 (estabilización)</option><option value="1">Día 1</option><option value="2">Día 2</option>
+                <option value="3">Día 3</option><option value="4">Día 4</option><option value="5">Día 5</option>
+                <option value="6">Día 6</option><option value="7">Día 7</option>
+              </select>
+            </label>
+          </div>
+          <p class="mode" id="recMode">Registro nuevo</p>
+          <div id="weightFields" class="weights"></div>
+          <div class="row-3">
+            <label class="field"><span>Volumen del recipiente (opcional)</span><input id="recVol" type="number" min="0" step="0.001" inputmode="decimal" placeholder="Para la densidad"></label>
+            <label class="field"><span>Unidad</span><select id="recUnit"><option value="L">Litros (L)</option><option value="m3">Metros cúbicos (m³)</option></select></label>
+            <div class="total-box"><span>Total del día</span><strong><span id="recTotal">0,00</span> kg</strong></div>
+          </div>
+          <button class="btn primary" type="submit">Guardar registro</button>
+        </form>
+
+        <div class="table-card">
+          <h3>Registros (<span id="recCount">0</span>)</h3>
+          <label class="check">
+            <input type="checkbox" id="discardDay0" checked>
+            <span>Descartar Día 0 (día de estabilización)</span>
+          </label>
+          <div class="table-scroll tall">
+            <table>
+              <thead><tr><th>Punto</th><th>Día</th><th>Total kg</th><th>GPC</th><th>Vol. L</th><th></th></tr></thead>
+              <tbody id="recordsBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-res">
+      <div class="section-head with-actions">
+        <div>
+          <h2 id="h-res">Resultados</h2>
+          <p>Los cálculos se actualizan al cambiar cualquier dato.</p>
+        </div>
+        <div class="actions">
+          <button class="btn" id="btnCsv" type="button" disabled>Exportar CSV</button>
+          <button class="btn" id="btnPng" type="button" disabled>Exportar gráficos PNG</button>
+          <button class="btn primary" id="btnPdf" type="button" disabled>Exportar reporte PDF</button>
+        </div>
+      </div>
+
+      <p id="resultsEmpty" class="empty-state">Ingresa o importa datos de campo para ver los resultados.</p>
+
+      <div id="resultsBody" hidden>
+        <div class="kpis">
+          <article class="kpi lead"><h3>GPC promedio</h3><strong id="kpiGpc">-</strong><span id="kpiGpcSub"></span></article>
+          <article class="kpi"><h3>Aprovechable total</h3><strong id="kpiAprov">-</strong><span id="kpiAprovSub"></span></article>
+          <article class="kpi"><h3>Densidad promedio</h3><strong id="kpiDens">-</strong><span id="kpiDensSub"></span></article>
+          <article class="kpi"><h3>Muestras válidas</h3><strong id="kpiN">-</strong><span id="kpiNSub"></span></article>
+          <article class="kpi"><h3>Emisiones evitadas</h3><strong id="kpiCo2">-</strong><span>kg CO₂e estimados</span></article>
+        </div>
+
+        <div class="charts">
+          <div class="chart-card"><canvas id="chartComp" aria-label="Gráfico de composición física" role="img"></canvas></div>
+          <div class="chart-card"><canvas id="chartGpc" aria-label="Gráfico de GPC por estrato" role="img"></canvas></div>
+        </div>
+
+        <div class="tables-2">
+          <div class="table-card">
+            <h3>Consolidado por tipo de residuo</h3>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Categoría</th><th>Grupo</th><th>Peso kg</th><th>%</th><th>CO₂e kg</th></tr></thead>
+                <tbody id="tblTypes"></tbody>
+              </table>
+            </div>
+          </div>
+          <div class="table-card">
+            <h3>Potencial de gestión</h3>
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Grupo</th><th>Peso kg</th><th>%</th></tr></thead>
+                <tbody id="tblGroups"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <h3>Resumen por punto de muestreo</h3>
+          <div class="table-scroll">
+            <table>
+              <thead><tr><th>Código</th><th>Tipo</th><th>Estrato</th><th>Hab.</th><th>Días</th><th>Peso kg</th><th>GPC</th><th>Desv. est.</th><th>Org. %</th><th>Recicl. %</th><th>Dens. kg/m³</th></tr></thead>
+              <tbody id="tblPoints"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Metodología basada en la guía MINAM para caracterización de residuos sólidos municipales y en OPS/CEPIS. Factores de emisión referenciales (IPCC, EPA WARM) editables en <code>data/waste_factors.json</code>. Tus datos se guardan solo en este navegador.</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+  <script src="js/calculator.js"></script>
+  <script src="js/exporters.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

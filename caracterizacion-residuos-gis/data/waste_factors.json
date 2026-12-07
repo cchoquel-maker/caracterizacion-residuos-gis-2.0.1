@@ -1,0 +1,70 @@
+{
+  "version": "1.0",
+  "descripcion": "Valores referenciales editables para densidades, aprovechamiento y emisiones evitadas. Ajústalos con datos locales antes de usar los resultados en un informe oficial.",
+  "categorias": {
+    "organico": {
+      "nombre": "Materia orgánica",
+      "grupo": "organicos",
+      "densidad_kg_m3": 280,
+      "aprovechamiento": 0.85,
+      "factor_co2e_kg_por_kg": 0.2,
+      "fuente": "Compostaje frente a relleno sin captura de gas (IPCC 2006 Vol. 5; EPA WARM)"
+    },
+    "papel_carton": {
+      "nombre": "Papel y cartón",
+      "grupo": "reciclables",
+      "densidad_kg_m3": 90,
+      "aprovechamiento": 0.7,
+      "factor_co2e_kg_por_kg": 1.7,
+      "fuente": "Reciclaje de papel mixto (EPA WARM, valor conservador)"
+    },
+    "plasticos": {
+      "nombre": "Plásticos (PET, PEAD, bolsas/film)",
+      "grupo": "reciclables",
+      "densidad_kg_m3": 65,
+      "aprovechamiento": 0.6,
+      "factor_co2e_kg_por_kg": 1.45,
+      "fuente": "Reciclaje de PET/PEAD (EPA WARM, promedio)"
+    },
+    "vidrio": {
+      "nombre": "Vidrio",
+      "grupo": "reciclables",
+      "densidad_kg_m3": 190,
+      "aprovechamiento": 0.8,
+      "factor_co2e_kg_por_kg": 0.28,
+      "fuente": "Reciclaje de vidrio (EPA WARM)"
+    },
+    "metales": {
+      "nombre": "Metales (latas, chatarra)",
+      "grupo": "reciclables",
+      "densidad_kg_m3": 160,
+      "aprovechamiento": 0.85,
+      "factor_co2e_kg_por_kg": 3.1,
+      "fuente": "Promedio acero y aluminio (EPA WARM)"
+    },
+    "sanitarios": {
+      "nombre": "Sanitarios / pañales / papel higiénico",
+      "grupo": "disposicion",
+      "densidad_kg_m3": 190,
+      "aprovechamiento": 0,
+      "factor_co2e_kg_por_kg": 0,
+      "fuente": "Sin valorización"
+    },
+    "rechazo": {
+      "nombre": "No aprovechables / rechazo",
+      "grupo": "disposicion",
+      "densidad_kg_m3": 200,
+      "aprovechamiento": 0,
+      "factor_co2e_kg_por_kg": 0,
+      "fuente": "Sin valorización"
+    },
+    "peligrosos": {
+      "nombre": "Peligrosos (pilas, medicamentos, RAEE)",
+      "grupo": "peligrosos",
+      "densidad_kg_m3": 150,
+      "aprovechamiento": 0,
+      "factor_co2e_kg_por_kg": 0,
+      "fuente": "Gestión especial, no se contabiliza como evitada"
+    }
+  }
+}
